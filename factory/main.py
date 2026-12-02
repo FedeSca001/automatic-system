@@ -1,8 +1,6 @@
 
 import time
 import logging
-
-# Importación de módulos de comunicación y procesos
 import comunication
 
 from Procesos import init
@@ -12,9 +10,7 @@ from Procesos import lavado
 from Procesos import macerado
 
 
-# --------------------------------------------------
 # CONFIGURACIÓN
-# --------------------------------------------------
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,62 +19,59 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-# --------------------------------------------------
-# INICIALIZACIÓN DEL SISTEMA
-# --------------------------------------------------
+sistema_activo = True
+
+
+# INICIALIZACIÓN
 
 def iniciar_sistema():
-    """Inicializa sensores, actuadores y comunicación."""
-
     logger.info("Iniciando Automatic-system...")
 
-    try:
-        init.iniciar()
-        logger.info("Sensores y actuadores inicializados.")
+    init.iniciar()
+    comunication.comprobar_conexion()
 
-        comunication.iniciar()
-        logger.info("Comunicación con el servidor iniciada.")
+    logger.info("Sistema inicializado correctamente.")
 
-    except Exception as error:
-        logger.exception("Error durante la inicialización: %s", error)
-        raise
 
-# --------------------------------------------------
+# DETENER SISTEMA
+
+def detener_sistema():
+    global sistema_activo
+    sistema_activo = False
+
+
 # BUCLE PRINCIPAL
-# --------------------------------------------------
 
 def main():
-    """Función principal del programa."""
+    global sistema_activo
 
     try:
         iniciar_sistema()
 
-        logger.info("Automatic-system funcionando correctamente.")
+        logger.info("Sistema funcionando.")
 
-        while True:
-            # Aquí añadiremos posteriormente la gestión
-            # de los procesos y la recepción de órdenes.
+        while sistema_activo:
+            # Aquí recibiremos posteriormente
+            # las órdenes de Node.js.
 
             time.sleep(1)
 
     except KeyboardInterrupt:
-        logger.info("Parada solicitada por el usuario.")
+        logger.info("Parada solicitada desde consola.")
 
     except Exception:
-        logger.exception("Error crítico en el sistema.")
+        logger.exception("Error en el sistema.")
 
     finally:
+        detener_sistema()
+
         logger.info("Cerrando Automatic-system...")
 
-        # Aquí añadiremos posteriormente la desconexión
-        # de sensores, actuadores y comunicación.
+        # Aquí añadiremos la parada segura
+        # de sensores y actuadores.
 
         logger.info("Sistema detenido.")
 
-# --------------------------------------------------
-# PUNTO DE ENTRADA
-# --------------------------------------------------
 
 if __name__ == "__main__":
     main()
-
