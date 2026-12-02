@@ -27,7 +27,7 @@ sistema_activo = True
 def iniciar_sistema():
     logger.info("Iniciando Automatic-system...")
 
-    init.iniciar()
+    #init.iniciar()
     comunication.comprobar_conexion()
 
     logger.info("Sistema inicializado correctamente.")
