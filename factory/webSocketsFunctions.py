@@ -1,73 +1,29 @@
-
 import asyncio
 import websockets
 import json
-import logging
 
-logger = logging.getLogger(__name__)
+clients = set()  # Clientes HTML conectados
 
-# Clientes conectados
-clients = set()
-
-# Función para gestionar órdenes
-command_callback = None
-
-
-def set_command_callback(callback):
-    """Registra la función que procesará las órdenes recibidas."""
-    global command_callback
-    command_callback = callback
-
-
+# RECIBIR mensajes desde JavaScript
 async def handler(websocket):
-    """Gestiona cada conexión WebSocket."""
     clients.add(websocket)
-    logger.info("Cliente HTML conectado")
-
+    print("Cliente conectado")
     try:
         async for message in websocket:
-            try:
-                data = json.loads(message)
-            except json.JSONDecodeError:
-                logger.warning("Mensaje JSON inválido: %s", message)
-                continue
-
-            logger.info("Mensaje recibido: %s", data)
-
-            # Procesar orden recibida
-            if command_callback:
-                await command_callback(data)
-
-    except websockets.exceptions.ConnectionClosed:
-        logger.info("Conexión cerrada")
-
-    except Exception:
-        logger.exception("Error gestionando cliente")
-
+            data = json.loads(message)  # Convertir JSON a Python
+            print("Orden recibida:", data)
     finally:
         clients.discard(websocket)
-        logger.info("Cliente HTML desconectado")
+        print("Cliente desconectado")
 
-
+# ENVIAR datos desde Python a JavaScript
 async def send_sensor_data(data):
-    """Envía datos de sensores a todos los clientes."""
-    if not clients:
-        return
+    message = json.dumps(data)  # Convertir Python a JSON
+    for client in clients:
+        await client.send(message)  # Enviar por WebSocket
 
-    message = json.dumps(data)
-
-    results = await asyncio.gather(
-        *(client.send(message) for client in clients),
-        return_exceptions=True
-    )
-
-    for client, result in zip(list(clients), results):
-        if isinstance(result, Exception):
-            clients.discard(client)
-
-
-async def start_websocket(host="0.0.0.0", port=8765):
-    """Inicia el servidor WebSocket."""
-    async with websockets.serve(handler, host, port):
-        logger.info("WebSocket activo en puerto %s", port)
-        await asyncio.Future()
+# INICIAR servidor WebSocket
+async def start_websocket():
+    async with websockets.serve(handler, "0.0.0.0", 8765):
+        print("Servidor WebSocket iniciado")
+        await asyncio.Future()  # Mantener servidor activo
