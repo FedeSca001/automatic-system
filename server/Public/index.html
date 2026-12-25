@@ -9,9 +9,14 @@
 </head>
 
 <body>
-
-    <h1>Welcome</h1>
-    <p>Hola wachin recatate</p>
+    <h1>Beer Process</h1>
+    <p>Estado WebSocket: <span id="estado">Desconectado</span></p>
+    <h2>Sensores</h2>
+    <p>Temperatura: <span id="temperatura">--</span> °C</p>
+    <p>Humedad: <span id="humedad">--</span> %</p>
+    <h2>Actuadores</h2>
+    <button onclick="enviarOrden('ENCENDER')">Encender</button>
+    <button onclick="enviarOrden('APAGAR')">Apagar</button>
     <script src="./indexFront.js"></script>
 </body>
 </html>

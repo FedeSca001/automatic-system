@@ -1,6 +1,7 @@
 
 import time
 import logging
+import asyncio
 import comunication
 
 from Procesos import init
@@ -8,6 +9,8 @@ from Procesos import coccion
 from Procesos import enfriado
 from Procesos import lavado
 from Procesos import macerado
+
+import webSocketsFunctions as ws
 
 
 # CONFIGURACIÓN
@@ -27,22 +30,25 @@ sistema_activo = True
 def iniciar_sistema():
     logger.info("Iniciando Automatic-system...")
 
-    #init.iniciar()
+    # init.iniciar()
     comunication.comprobar_conexion()
 
     logger.info("Sistema inicializado correctamente.")
 
 
-# DETENER SISTEMA
-
-def detener_sistema():
-    global sistema_activo
-    sistema_activo = False
-
-
 # BUCLE PRINCIPAL
 
-def main():
+async def bucle_principal():
+    global sistema_activo
+
+    while sistema_activo:
+        # Aquí irá el control de sensores y actuadores
+        await asyncio.sleep(1)
+
+
+# MAIN
+
+async def main():
     global sistema_activo
 
     try:
@@ -50,11 +56,10 @@ def main():
 
         logger.info("Sistema funcionando.")
 
-        while sistema_activo:
-            # Aquí recibiremos posteriormente
-            # las órdenes de Node.js.
-
-            time.sleep(1)
+        await asyncio.gather(
+            ws.start_websocket(),
+            bucle_principal()
+        )
 
     except KeyboardInterrupt:
         logger.info("Parada solicitada desde consola.")
@@ -63,15 +68,9 @@ def main():
         logger.exception("Error en el sistema.")
 
     finally:
-        detener_sistema()
-
-        logger.info("Cerrando Automatic-system...")
-
-        # Aquí añadiremos la parada segura
-        # de sensores y actuadores.
-
+        sistema_activo = False
         logger.info("Sistema detenido.")
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
