@@ -3,12 +3,6 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout
-});
-
-
 /* EXPRESS */
 app.use(express.json());
 app.get("/", (req, res) => res.send("¡Hola mundo 🌍"));
@@ -19,4 +13,3 @@ app.listen(PORT, "0.0.0.0", () => {
             console.log("Servidor en puerto:", PORT);
 
     });
-
