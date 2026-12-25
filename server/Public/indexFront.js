@@ -1,5 +1,5 @@
 // CONECTAR con el servidor WebSocket de Python
-const socket = new WebSocket("ws://192.168.1.100:8765");
+const socket = new WebSocket("ws://192.168.0.105:8765");
 // Cuando se conecta
 socket.onopen = () => {
     document.getElementById("estado").textContent = "Conectado";
