@@ -70,6 +70,5 @@ async def main():
         sistema_activo = False
         logger.info("Sistema detenido.")
 
-
 if __name__ == "__main__":
     asyncio.run(main())
