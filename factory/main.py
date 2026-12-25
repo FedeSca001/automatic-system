@@ -9,7 +9,6 @@ from Procesos import coccion
 from Procesos import enfriado
 from Procesos import lavado
 from Procesos import macerado
-
 import webSocketsFunctions as ws
 
 
