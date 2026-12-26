@@ -5,10 +5,10 @@ import asyncio
 import comunication
 
 from Procesos import init
-from Procesos import coccion
-from Procesos import enfriado
-from Procesos import lavado
-from Procesos import macerado
+#from Procesos import coccion
+#from Procesos import enfriado
+#from Procesos import lavado
+#from Procesos import macerado
 import webSocketsFunctions as ws
 
 
